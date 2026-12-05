@@ -6,8 +6,8 @@ langchain-community
 pypdf
 langchain-groq
 langchain-huggingface
-faiss-cpu
-sentence-transformers
+# faiss-cpu
+# sentence-transformers
 ipywidgets 
 jupyter
 dotenv
@@ -15,3 +15,4 @@ langgraph
 typing
 pydantic
 langchain-tavily
+fastapi
