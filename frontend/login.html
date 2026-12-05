@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Login Page</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #f2f2f2;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .container {
+        background: white;
+        padding: 30px;
+        width: 300px;
+        border-radius: 10px;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        box-sizing: border-box;
+      }
+
+      button {
+        width: 100%;
+        padding: 10px;
+        background: blue;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+
+      p {
+        text-align: center;
+      }
+
+      #form-message {
+        min-height: 1.2em;
+        color: #b00020;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Login</h2>
+
+      <form id="login-form">
+        <input name="email" type="email" placeholder="Email" maxlength="320" required />
+        <input name="password" type="password" placeholder="Password" maxlength="128" required />
+
+        <button type="submit">Login</button>
+      </form>
+      <p id="form-message" role="alert" aria-live="polite"></p>
+
+      <p>
+        Don't have an account?
+        <a href="{{url_for('signup_page')}}">Signup</a>
+        <br />
+        Back to <a href="{{url_for('home')}}">Home</a>
+      </p>
+    </div>
+
+    <script>
+      document.getElementById("login-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const values = new FormData(event.currentTarget);
+        const message = document.getElementById("form-message");
+
+        try {
+          const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: values.get("email"),
+              password: values.get("password"),
+            }),
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.detail || "Unable to log in.");
+          }
+          window.location.assign("/welcome");
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+    </script>
+  </body>
+</html>

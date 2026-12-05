@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Joke Generator</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        align-items: center;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        display: flex;
+        font-family: Arial, sans-serif;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 1.5rem;
+      }
+
+      main {
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 16px;
+        max-width: 520px;
+        padding: 2.5rem;
+        text-align: center;
+        width: 100%;
+      }
+
+      h1 {
+        margin-top: 0;
+      }
+
+      p {
+        line-height: 1.5;
+      }
+
+      label {
+        display: block;
+        font-weight: bold;
+        margin: 1.5rem 0 0.5rem;
+        text-align: left;
+      }
+
+      input,
+      button {
+        border: 0;
+        border-radius: 8px;
+        font: inherit;
+        padding: 0.85rem 1rem;
+        width: 100%;
+      }
+
+      button {
+        background: white;
+        color: #563c9c;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 0.75rem;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.7;
+      }
+
+      #form-message {
+        min-height: 1.5em;
+      }
+
+      #joke-result {
+        background: rgba(255, 255, 255, 0.16);
+        border-radius: 10px;
+        margin-top: 1.5rem;
+        padding: 1rem;
+      }
+
+      #joke-result[hidden] {
+        display: none;
+      }
+
+      a {
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hello, {{ user_name }}!</h1>
+      <p>What topic would you like a joke about?</p>
+      <form id="joke-form">
+        <label for="topic">Joke topic</label>
+        <input
+          id="topic"
+          name="topic"
+          type="text"
+          maxlength="200"
+          placeholder="e.g. cats, space, or coffee"
+          required
+        />
+        <button id="generate-button" type="submit">Generate my joke</button>
+      </form>
+      <p id="form-message" role="status" aria-live="polite"></p>
+      <section id="joke-result" aria-live="polite" hidden>
+        <h2>Your joke</h2>
+        <p id="joke-text"></p>
+      </section>
+      <a href="/">Back to home</a>
+    </main>
+
+    <script>
+      document.getElementById("joke-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = document.getElementById("generate-button");
+        const message = document.getElementById("form-message");
+        const result = document.getElementById("joke-result");
+        const jokeText = document.getElementById("joke-text");
+        const topic = new FormData(form).get("topic").trim();
+
+        message.textContent = "Generating your joke...";
+        result.hidden = true;
+        button.disabled = true;
+
+        try {
+          const response = await fetch("/api/jokes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ topic }),
+          });
+          let data;
+          try {
+            data = await response.json();
+          } catch {
+            throw new Error("The server returned an invalid response.");
+          }
+          if (!response.ok) {
+            throw new Error(data.detail || "Unable to generate a joke right now.");
+          }
+          if (typeof data.joke !== "string" || !data.joke.trim()) {
+            throw new Error("The server did not return a joke.");
+          }
+          jokeText.textContent = data.joke;
+          result.hidden = false;
+          message.textContent = "";
+        } catch (error) {
+          message.textContent = error.message || "Unable to generate a joke right now.";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -16,3 +16,9 @@ typing
 pydantic
 langchain-tavily
 fastapi
+itsdangerous
+psycopg[binary]
+argon2-cffi
+python-dotenv
+
+psycopg
