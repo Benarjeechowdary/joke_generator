@@ -18,7 +18,8 @@ dependencies = [
     "langchain-huggingface",
     "langgraph",
     "pydantic",
-    "langchain-tavily"
+    "langchain-tavily",
+    "jinja2"
 ]
 
 [tool.vercel]
